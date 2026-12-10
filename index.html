@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GolfSim Ultra 4K • Amen Corner & Phone Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020617;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top Telemetry Strip */
+    #telemetry {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 78px;
+    }
+    .stat-pill .lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+    .stat-pill .val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1px;
+    }
+
+    /* Collapsible Control Panel */
+    #panel-toggle {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #panel {
+      position: fixed;
+      top: 52px;
+      right: 12px;
+      bottom: 12px;
+      width: 310px;
+      max-width: calc(100vw - 24px);
+      z-index: 25;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #panel[hidden] { display: none; }
+
+    .card {
+      background: rgba(2, 6, 23, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    select, input[type="text"], button.ctrl-btn {
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    select, input[type="text"] { flex: 1; min-width: 0; }
+    button.ctrl-btn { cursor: pointer; }
+    button.ctrl-btn:hover { background: rgba(51, 65, 85, 0.95); }
+    button.ctrl-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    button.hit-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: #7dd3fc;
+      color: #082f49;
+      font-weight: 800;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 48px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .slider-row span.num { text-align: right; font-variant-numeric: tabular-nums; color: #e2e8f0; font-weight: 600; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .cam-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    #minimap {
+      width: 100%;
+      height: 140px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      cursor: crosshair;
+      display: block;
+      margin-top: 6px;
+    }
+    #bridgeStatus {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(127, 29, 29, 0.75);
+      color: #fecaca;
+    }
+    #bridgeStatus.online {
+      background: rgba(6, 78, 59, 0.85);
+      color: #a7f3d0;
+    }
+    #playerNamesBox {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 6px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="telemetry">
+    <div class="stat-pill"><div class="lbl">Carry</div><div class="val" id="stat-carry">--</div></div>
+    <div class="stat-pill"><div class="lbl">Total</div><div class="val" id="stat-total">--</div></div>
+    <div class="stat-pill"><div class="lbl">Apex</div><div class="val" id="stat-apex">--</div></div>
+    <div class="stat-pill"><div class="lbl">Offline</div><div class="val" id="stat-offline">--</div></div>
+    <div class="stat-pill"><div class="lbl">Ball Spd</div><div class="val" id="stat-speed">--</div></div>
+    <div class="stat-pill"><div class="lbl">Launch</div><div class="val" id="stat-launch">--</div></div>
+    <div class="stat-pill"><div class="lbl">Spin</div><div class="val" id="stat-spin">--</div></div>
+  </div>
+
+  <button type="button" id="panel-toggle">HUD (H)</button>
+
+  <aside id="panel">
+    <!-- Mode, Graphics & Bridge -->
+    <div class="card">
+      <div class="card-title">
+        <span>Simulator & Graphics</span>
+        <span id="bridgeStatus">Bridge offline</span>
+      </div>
+      <div class="row">
+        <select id="modeSelect" aria-label="Simulator Mode">
+          <option value="range">Driving Range</option>
+          <option value="course">18-Hole / Amen Corner</option>
+        </select>
+        <select id="qualitySelect" aria-label="Graphics Quality">
+          <option value="ultra" selected>Ultra 4K (RTX)</option>
+          <option value="high">High</option>
+          <option value="fast">N150 / Mobile Fast</option>
+        </select>
+      </div>
+      <div class="cam-grid">
+        <button type="button" class="ctrl-btn active" data-cam="auto">Auto</button>
+        <button type="button" class="ctrl-btn" data-cam="tee">Tee</button>
+        <button type="button" class="ctrl-btn" data-cam="follow">Follow</button>
+        <button type="button" class="ctrl-btn" data-cam="landing">Green</button>
+        <button type="button" class="ctrl-btn" data-cam="top">Top</button>
+      </div>
+    </div>
+
+    <!-- Course & Match Play Controls -->
+    <div class="card" id="courseControls" hidden>
+      <div class="card-title">
+        <span id="hole-title">Hole 1</span>
+        <span id="hole-meta">Par 4</span>
+      </div>
+      <div class="row" style="justify-content:space-between; font-size:12px;">
+        <span id="active-player-label" style="color:#fde047; font-weight:700;">Player 1</span>
+        <span id="pin-dist" style="color:#a7f3d0; font-weight:700;">-- yds</span>
+      </div>
+      <div class="row">
+        <select id="courseSelect" aria-label="Course"></select>
+        <select id="holeSelect" aria-label="Hole">
+          <option value="1">Hole 1</option><option value="2">Hole 2</option><option value="3">Hole 3</option>
+          <option value="4">Hole 4</option><option value="5">Hole 5</option><option value="6">Hole 6</option>
+          <option value="7">Hole 7</option><option value="8">Hole 8</option><option value="9">Hole 9</option>
+          <option value="10">Hole 10</option><option value="11">Hole 11 (White Dogwood)</option>
+          <option value="12">Hole 12 (Golden Bell)</option><option value="13">Hole 13 (Azalea)</option>
+          <option value="14">Hole 14</option><option value="15">Hole 15</option><option value="16">Hole 16</option>
+          <option value="17">Hole 17</option><option value="18">Hole 18</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" class="ctrl-btn" id="aimLeftBtn">Aim &larr;</button>
+        <button type="button" class="ctrl-btn" id="aimPinBtn">Aim Pin (T)</button>
+        <button type="button" class="ctrl-btn" id="aimRightBtn">Aim &rarr;</button>
+      </div>
+      <div class="row">
+        <span style="font-size:11px; color:#94a3b8;">Players:</span>
+        <select id="playerCount" aria-label="Player Count">
+          <option value="1" selected>1 Player</option>
+          <option value="2">2 Players</option>
+          <option value="3">3 Players</option>
+          <option value="4">4 Players</option>
+        </select>
+      </div>
+      <div id="playerNamesBox"></div>
+      <canvas id="minimap" width="270" height="140"></canvas>
+    </div>
+
+    <!-- Manual Launch Monitor / Range Sliders -->
+    <div class="card">
+      <div class="card-title"><span>Manual Shot & Presets</span></div>
+      <div class="preset-grid">
+        <button type="button" class="ctrl-btn" data-preset="Driver">Driver</button>
+        <button type="button" class="ctrl-btn" data-preset="3-Wood">3W</button>
+        <button type="button" class="ctrl-btn" data-preset="5-Iron">5I</button>
+        <button type="button" class="ctrl-btn" data-preset="7-Iron">7I</button>
+        <button type="button" class="ctrl-btn" data-preset="PW">PW</button>
+        <button type="button" class="ctrl-btn" data-preset="SW">SW</button>
+        <button type="button" class="ctrl-btn" data-preset="Putter">Putter</button>
+        <button type="button" class="ctrl-btn" id="clearBtn">Clear</button>
+      </div>
+      <div class="slider-row">
+        <label for="ballSpeed">Ball Spd</label>
+        <input id="ballSpeed" type="range" min="5" max="205" step="1" value="158" />
+        <span class="num" id="ballSpeedVal">158</span>
+      </div>
+      <div class="slider-row">
+        <label for="launchAngle">Launch</label>
+        <input id="launchAngle" type="range" min="0" max="45" step="0.5" value="11.2" />
+        <span class="num" id="launchAngleVal">11.2</span>
+      </div>
+      <div class="slider-row">
+        <label for="azimuth">Azimuth</label>
+        <input id="azimuth" type="range" min="-25" max="25" step="0.5" value="0" />
+        <span class="num" id="azimuthVal">0.0</span>
+      </div>
+      <div class="slider-row">
+        <label for="backspin">Backspin</label>
+        <input id="backspin" type="range" min="200" max="11500" step="100" value="2450" />
+        <span class="num" id="backspinVal">2450</span>
+      </div>
+      <div class="slider-row">
+        <label for="sidespin">Sidespin</label>
+        <input id="sidespin" type="range" min="-3500" max="3500" step="100" value="-120" />
+        <span class="num" id="sidespinVal">-120</span>
+      </div>
+      <div class="row">
+        <button type="button" class="ctrl-btn hit-btn" id="hitBtn">Hit Shot (Space)</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    document.getElementById('panel-toggle').addEventListener('click', () => {
+      const p = document.getElementById('panel');
+      p.hidden = !p.hidden;
+    });
+    ['ballSpeed', 'launchAngle', 'azimuth', 'backspin', 'sidespin'].forEach(id => {
+      const inp = document.getElementById(id);
+      const out = document.getElementById(id + 'Val');
+      if (inp && out) {
+        inp.addEventListener('input', () => { out.textContent = inp.value; });
+      }
+    });
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
