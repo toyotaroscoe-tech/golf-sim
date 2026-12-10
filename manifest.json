@@ -1,25 +1,24 @@
 {
-  "name": "Amen Corner Golf Sim (Ultra 4K)",
+  "name": "Amen Corner Golf Sim",
   "short_name": "Golf Sim",
-  "description": "Zero-subscription Phase 0.5 phone-tracked 3D golf simulator featuring Amen Corner and 18-hole championship courses.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "fullscreen",
+  "start_url": "/golf-sim/",
+  "scope": "/golf-sim/",
+  "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#0b1116",
-  "theme_color": "#0f291e",
+  "background_color": "#0b1120",
+  "theme_color": "#064e3b",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230f291e'/%3E%3Ccircle cx='96' cy='84' r='34' fill='%23ffffff'/%3E%3Cpath d='M96 124v42M76 166h40' stroke='%233cff8a' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E",
+      "src": "./golf-icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f291e'/%3E%3Ccircle cx='256' cy='224' r='90' fill='%23ffffff'/%3E%3Cpath d='M256 330v112M202 442h108' stroke='%233cff8a' stroke-width='26' stroke-linecap='round'/%3E%3C/svg%3E",
+      "src": "./golf-icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
